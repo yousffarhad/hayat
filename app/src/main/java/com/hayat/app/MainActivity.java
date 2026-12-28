@@ -1,11 +1,24 @@
 package com.hayat.app;
 
 import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.os.Bundle;
 import android.webkit.WebView;
 
 public class MainActivity extends Activity {
     private WebView web;
+    private ValueCallback<Uri[]> picker;
+
+    @Override
+    protected void onActivityResult(int request, int result, Intent data) {
+        if (request == 1 && picker != null) {
+            picker.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
+            picker = null;
+        }
+    }
 
     @Override
     @SuppressWarnings("deprecation")
@@ -24,6 +37,20 @@ public class MainActivity extends Activity {
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
         web.setFitsSystemWindows(true);
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (picker != null) picker.onReceiveValue(null);
+                picker = callback;
+                try {
+                    startActivityForResult(params.createIntent(), 1);
+                } catch (android.content.ActivityNotFoundException e) {
+                    picker = null;
+                    return false;
+                }
+                return true;
+            }
+        });
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
     }
