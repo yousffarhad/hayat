@@ -1,0 +1,19 @@
+name: Build ESP32 firmware
+on:
+  workflow_dispatch:
+  push:
+    paths: ['firmware/**', '.github/workflows/firmware.yml']
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - run: |
+          arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core install esp32:esp32 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli lib install "DHT sensor library" "Adafruit Unified Sensor" "BH1750"
+          arduino-cli compile --fqbn esp32:esp32:esp32doit-devkit-v1 --output-dir out firmware/hayat_sensor
+          cp out/*.merged.bin hayat-sensor-flash-at-0x0.bin
+      - uses: actions/upload-artifact@v4
+        with: { name: HAYAT-esp32-firmware, path: hayat-sensor-flash-at-0x0.bin }
