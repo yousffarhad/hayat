@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HAYAT حياة</title>
+<meta name="claude:search" content="HAYAT is an Arabic and English plant care app: a plant encyclopedia, soil guide, personal plant care tracker, Iraqi planting calendar, and an AI assistant that answers questions and reads plant photos. Dark green glass design.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,"Segoe UI",Tahoma,sans-serif;color:#eaf5ec;background:radial-gradient(circle at 15% 10%,#2f7a4d 0,transparent 45%),radial-gradient(circle at 90% 70%,#6b5a2b 0,transparent 40%),#0b2418;background-attachment:fixed;min-height:100vh;line-height:1.7;padding:14px 14px 96px;max-width:720px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+h1{font-size:1.4rem}h2{font-size:1.1rem;margin:6px 0 10px}
+.g{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:14px;margin-bottom:10px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+button,input,select,textarea{font:inherit;color:inherit;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);padding:9px 12px}
+input,select,textarea{width:100%;margin-bottom:8px}option{color:#000}
+button{cursor:pointer;background:rgba(122,200,130,.22)}button:disabled{opacity:.5}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:rgba(7,28,18,.88);backdrop-filter:blur(16px);padding:6px}
+nav button{flex:1;border:0;background:none;padding:6px 2px;font-size:.7rem}nav button span{display:block;font-size:1.3rem}
+nav button.on{background:rgba(122,200,130,.25)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid .g{margin:0;cursor:pointer}
+.ico{font-size:1.9rem}small{opacity:.75}
+.msg{white-space:pre-wrap;overflow-wrap:anywhere}.me{background:rgba(122,200,130,.2)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header><h1>🌿 HAYAT حياة</h1><button id="lang">English</button></header>
+<main id="m"></main>
+<nav id="nav"></nav>
+<script>
+const $=s=>document.querySelector(s);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let L=load('lang','ar'),tab='home',q='',open=null,chat=[],busy=false,mine=load('mine',[]),sample=null,photo=null;
+const t=(a,e)=>L==='ar'?a:e;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+/* icon|ar|en|scientific|family|origin|light|water days|soil|temp C|propagation|ar note|en note */
+const P=`🌴|النخيل|Date palm|Phoenix dactylifera|Arecaceae|الشرق الأوسط|full|10|رملية مزيجية جيدة الصرف|20–45|فسائل|يتحمل الحر والملوحة؛ يحتاج تلقيحاً في الربيع.|Heat and salt tolerant; pollinate in spring.
+🫒|الزيتون|Olive|Olea europaea|Oleaceae|حوض المتوسط|full|10|جيدة الصرف، تتحمل الكلس|10–35|أقلام|من أشجار نينوى المهمة؛ يكره تغدق الجذور.|Important in Nineveh; hates waterlogging.
+🌳|السدر|Christ's thorn|Ziziphus spina-christi|Rhamnaceae|الشرق الأوسط|full|14|أغلب الأترب|15–45|بذور|شديد التحمل للجفاف.|Very drought tolerant.
+🌲|الصنوبر البروتي|Turkish pine|Pinus brutia|Pinaceae|شرق المتوسط|full|14|جيدة الصرف|5–35|بذور|مناسب لتشجير شمال العراق.|Good for northern Iraq afforestation.
+🌳|البلوط|Oak|Quercus aegilops|Fagaceae|جبال كردستان وزاغروس|full|14|جبلية عميقة|0–35|بذور|شجرة الغابات الجبلية.|Mountain forest tree.
+🍊|البرتقال|Orange|Citrus × sinensis|Rutaceae|آسيا|full|5|مزيجية جيدة الصرف|13–35|تطعيم|احمه من الصقيع.|Protect from frost.
+🍋|الليمون|Lemon|Citrus limon|Rutaceae|آسيا|full|5|مزيجية|13–35|تطعيم|اصفرار بين العروق قد يعني نقص حديد.|Yellowing between veins may mean iron shortage.
+🟣|الرمان|Pomegranate|Punica granatum|Lythraceae|إيران وما حولها|full|7|أغلب الأترب|15–40|أقلام|عدم انتظام الري يشقق الثمار.|Irregular watering splits fruit.
+🍇|العنب|Grape|Vitis vinifera|Vitaceae|غرب آسيا|full|7|جيدة الصرف|10–38|أقلام|يقلم شتاءً.|Prune in winter.
+🌿|التين|Fig|Ficus carica|Moraceae|غرب آسيا|full|7|أغلب الأترب|12–40|أقلام|قليل المتطلبات.|Low maintenance.
+🌾|الحنطة|Wheat|Triticum aestivum|Poaceae|الهلال الخصيب|full|12|طينية مزيجية|5–28|بذور|المحصول الشتوي الرئيس.|Main winter crop.
+🌾|الشعير|Barley|Hordeum vulgare|Poaceae|الهلال الخصيب|full|14|تتحمل الملوحة|5–28|بذور|أكثر تحملاً للملوحة من الحنطة.|More salt tolerant than wheat.
+🍅|الطماطة|Tomato|Solanum lycopersicum|Solanaceae|أمريكا الجنوبية|full|2|غنية بالعضوية|18–30|بذور|راقب تعفن الطرف الزهري.|Watch for blossom end rot.
+🥒|الخيار|Cucumber|Cucumis sativus|Cucurbitaceae|الهند|full|2|غنية جيدة الصرف|18–32|بذور|حساس للبياض الدقيقي.|Prone to powdery mildew.
+🍆|الباذنجان|Eggplant|Solanum melongena|Solanaceae|آسيا|full|3|غنية|20–35|بذور|يحب الدفء.|Loves warmth.
+🌶️|الفلفل|Pepper|Capsicum annuum|Solanaceae|أمريكا|full|3|مزيجية|18–32|بذور|الحر الشديد يسقط الأزهار.|Extreme heat drops flowers.
+🧅|البصل|Onion|Allium cepa|Amaryllidaceae|آسيا الوسطى|full|4|خفيفة|10–30|بذور أو بصيلات|أوقف الري قبل القلع.|Stop watering before harvest.
+🥬|الخس|Lettuce|Lactuca sativa|Asteraceae|المتوسط|part|2|رطبة غنية|7–24|بذور|محصول بارد.|Cool season crop.
+🌱|النعناع|Mint|Mentha|Lamiaceae|المتوسط وآسيا|part|2|رطبة|13–30|أجزاء ساق|ازرعه بأصيص لأنه ينتشر.|Pot it; it spreads.
+🌿|الريحان|Basil|Ocimum basilicum|Lamiaceae|الهند|full|2|غنية جيدة الصرف|18–32|بذور أو أقلام|اقطف القمم ليتفرع.|Pinch tips to branch.
+🌹|الورد الجوري|Damask rose|Rosa × damascena|Rosaceae|غرب آسيا|full|4|مزيجية غنية|10–32|أقلام|يقلم أواخر الشتاء.|Prune late winter.
+🪴|الصبار|Aloe vera|Aloe vera|Asphodelaceae|الجزيرة العربية|part|14|رملية|13–35|فسائل|كثرة الماء تعفن الجذور.|Overwatering rots roots.
+🍃|البوتس|Pothos|Epipremnum aureum|Araceae|جزر المحيط الهادئ|low|7|خفيفة|18–30|أقلام بالماء|سام للقطط والكلاب إذا أكلته.|Toxic to cats and dogs if eaten.
+🐍|جلد النمر|Snake plant|Dracaena trifasciata|Asparagaceae|أفريقيا|low|14|رملية|15–32|تقسيم|من أسهل نباتات الداخل.|One of the easiest houseplants.`.split('\n').map(r=>{const a=r.split('|');return{i:a[0],ar:a[1],en:a[2],sci:a[3],fam:a[4],org:a[5],light:a[6],w:+a[7],soil:a[8],temp:a[9],prop:a[10],na:a[11],ne:a[12]}});
+const light=k=>({full:t('شمس كاملة','Full sun'),part:t('شمس جزئية','Part sun'),low:t('ضوء غير مباشر','Indirect light')})[k];
+const SOIL=[['الرملية','Sandy','6–7.5','سريع','Fast','قليل','Low','النخيل والصبار','Date palm, aloe'],['المزيجية','Loam','6–7','جيد','Good','متوسط','Medium','أغلب الخضروات والأشجار','Most vegetables and trees'],['الطينية','Clay','6.5–8','بطيء','Slow','عالٍ','High','الحنطة، مع تحسين الصرف','Wheat, with better drainage'],['الكلسية','Calcareous','7.5–8.5','متوسط','Medium','قليل','Low','الزيتون والتين','Olive, fig'],['المالحة','Saline','7–8.5','ضعيف غالباً','Often poor','متغير','Varies','الشعير والنخيل','Barley, date palm']];
+const CAL=[['كانون الثاني – شباط','Jan–Feb','تقليم العنب والورد، غرس الأشجار المتساقطة','Prune grapes and roses; plant bare-root trees'],['آذار – نيسان','Mar–Apr','زراعة الطماطة والخيار والباذنجان والفلفل','Sow or transplant tomato, cucumber, eggplant, pepper'],['أيار – حزيران','May–Jun','حصاد الحنطة والشعير، تظليل الخضروات','Harvest wheat and barley; shade vegetables'],['تموز – آب','Jul–Aug','ري صباحاً أو مساءً، تحضير العروة الخريفية','Water early or late; prepare autumn crops'],['أيلول – تشرين الأول','Sep–Oct','زراعة الخس والبصل، جني الزيتون','Plant lettuce and onion; pick olives'],['تشرين الثاني – كانون الأول','Nov–Dec','زراعة الحنطة والشعير','Sow wheat and barley']];
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const due=p=>Math.ceil((new Date(p.last).getTime()+p.every*864e5-new Date(today()).getTime())/864e5);
+const card=(i,h,s,a)=>`<div class="g" ${a}><div class="ico">${i}</div><b>${h}</b><br><small>${s}</small></div>`;
+const V={
+home(){const n=mine.filter(p=>due(p)<=0);return `<div class="g"><h2>${t('خبيرك النباتي الرقمي','Your digital plant expert')}</h2><small>${n.length?t('تحتاج ري اليوم: ','Water today: ')+n.map(p=>esc(p.name)).join('، '):t('ماكو نبتة تنتظر الري اليوم.','No plants waiting for water today.')}</small></div><div class="grid">${[['ency','📚',t('الموسوعة','Encyclopedia'),P.length+t(' نبتة',' plants')],['ai','🩺',t('الطبيب والمساعد','Doctor & assistant'),t('سؤال أو صورة','Question or photo')],['soil','🧪',t('مختبر التربة','Soil lab'),'pH'],['mine','🪴',t('نباتاتي','My plants'),mine.length],['cal','📅',t('الموسم الزراعي','Season calendar'),t('العراق','Iraq')]].map(x=>card(x[1],x[2],x[3],`data-go="${x[0]}"`)).join('')}</div>`},
+ency(){if(open!==null){const p=P[open];return `<button data-back>${t('رجوع','Back')}</button><div class="g" style="margin-top:10px"><div class="ico">${p.i}</div><h2>${p.ar} · ${p.en}</h2><i>${p.sci}</i><p>${[[t('العائلة','Family'),p.fam],[t('المنشأ','Origin'),p.org],[t('الإضاءة','Light'),light(p.light)],[t('الري','Water'),t('تقريباً كل ','About every ')+p.w+t(' يوم',' days')],[t('التربة','Soil'),p.soil],[t('الحرارة','Temp'),p.temp+' °C'],[t('التكاثر','Propagation'),p.prop]].map(r=>`<b>${r[0]}:</b> ${r[1]}`).join('<br>')}</p><p>${t(p.na,p.ne)}</p><button data-add="${open}">${t('أضف إلى نباتاتي','Add to my plants')}</button></div>`}return `<input id="q" value="${esc(q)}" placeholder="${t('ابحث عن نبتة','Search plants')}"><div class="grid" id="list">${list()}</div>`},
+ai(){return `${chat.map(c=>`<div class="g msg ${c.role==='user'?'me':''}">${esc(c.content)}</div>`).join('')||`<div class="g">${t('اسأل عن أي نبتة، أو أرفق صورة للأعراض. النتيجة احتمالات وليست تشخيصاً مؤكداً.','Ask about any plant, or attach a photo of symptoms. Answers are possibilities, not a confirmed diagnosis.')}</div>`}<div class="g"><textarea id="ask" rows="3" placeholder="${t('مثلاً: أوراق الليمون صفرا','e.g. my lemon leaves are yellow')}"></textarea><input id="ph" type="file" accept="image/*"><button id="send" ${busy?'disabled':''}>${busy?t('يحلل…','Thinking…'):t('إرسال','Send')}</button></div>`},
+soil(){return `<h2>${t('مختبر التربة','Soil lab')}</h2>`+SOIL.map(s=>`<div class="g"><b>${t(s[0],s[1])}</b> · pH ${s[2]}<br>${t('التصريف','Drainage')}: ${t(s[3],s[4])} · ${t('حفظ الماء','Water holding')}: ${t(s[5],s[6])}<br><small>${t('تناسب','Suits')}: ${t(s[7],s[8])}</small></div>`).join('')},
+mine(){return `<div class="g"><input id="nm" placeholder="${t('اسم النبتة','Plant name')}"><input id="ev" type="number" min="1" placeholder="${t('الري كل كم يوم','Water every N days')}"><button id="new">${t('إضافة','Add')}</button></div>`+mine.map((p,i)=>{const d=due(p);return `<div class="g"><b>${esc(p.name)}</b><br>${d<=0?t('💧 تحتاج ري اليوم','💧 Water today'):t('الري بعد ','Water in ')+d+t(' يوم',' days')}<div class="row"><button data-w="${i}">${t('سقيتها','Watered')}</button><button data-del="${i}">${p.sure?t('اضغط للتأكيد','Tap to confirm'):t('حذف','Delete')}</button></div><input data-note="${i}" placeholder="${t('ملاحظة نمو، ثم Enter','Growth note, then Enter')}">${p.log.map(l=>`<small>${l.d}: ${esc(l.x)}</small><br>`).join('')}</div>`}).join('')},
+cal(){return `<h2>${t('الموسم الزراعي (تقريبي)','Season calendar (approximate)')}</h2>`+CAL.map(c=>`<div class="g"><b>${t(c[0],c[1])}</b><br>${t(c[2],c[3])}</div>`).join('')+`<small>${t('المواعيد تختلف بين شمال العراق وجنوبه.','Dates differ between northern and southern Iraq.')}</small>`}
+};
+const list=()=>P.map((p,i)=>[p,i]).filter(([p])=>(p.ar+p.en+p.sci).toLowerCase().includes(q.toLowerCase())).map(([p,i])=>card(p.i,t(p.ar,p.en),p.sci,`data-p="${i}"`)).join('')||`<small>${t('ماكو نتيجة','No match')}</small>`;
+function render(){document.documentElement.lang=L;document.documentElement.dir=t('rtl','ltr');$('#lang').textContent=t('English','عربي');$('#m').innerHTML=V[tab]();$('#nav').innerHTML=[['home','🏠','الرئيسية','Home'],['ency','📚','الموسوعة','Plants'],['ai','🩺','المساعد','Assistant'],['mine','🪴','نباتاتي','Mine'],['soil','🧪','التربة','Soil'],['cal','📅','الموسم','Season']].map(n=>`<button data-go="${n[0]}" class="${tab===n[0]?'on':''}"><span>${n[1]}</span>${t(n[2],n[3])}</button>`).join('')}
+function add(name,every){mine.push({name,every,last:today(),log:[]});save('mine',mine)}
+async function send(){const text=$('#ask').value.trim(),file=$('#ph').files[0];if(busy||(!text&&!file))return;
+const content=text||t('حلل هذه الصورة','Analyse this photo');chat.push({role:'user',content:content+(file?' 📷':'')});
+if(!sample){chat.push({role:'assistant',content:t('المساعد الذكي غير متوفر في هذه النسخة. يعمل في صفحة الويب المنشورة على Claude.','The AI assistant is not available in this version. It works on the web page published on Claude.')});return render()}
+busy=true;const hist=chat.slice(-9);while(hist[0].role!=='user')hist.shift();
+const msgs=hist.map(c=>({role:c.role,content:c.content}));
+msgs[0].content=`You are HAYAT, a plant and agriculture assistant for users in Iraq. Reply in the user's language, plain text, concise. Never state a diagnosis as certain: list likely causes with confidence (high/medium/low), ask questions that would narrow it down, and give safe care steps. For pesticides say to follow the label and ask a local agronomist. HAYAT database:\n${P.map(p=>`${p.en}: water ~${p.w}d, ${p.light}, ${p.temp}C, ${p.ne}`).join('\n')}\n\nUser: ${msgs[0].content}`;
+const a={role:'assistant',content:'…'};chat.push(a);render();
+try{const o={cache:false};if(file){const lim=await sample.limits();if(!lim.images)throw{code:'no_images'};o.images=[file]}
+const r=await sample(msgs,o);a.content=r.text}catch(e){a.content=e?.code==='no_images'?t('تحليل الصور غير متاح هنا.','Photo analysis is not available here.'):t('تعذر الحصول على جواب. حاول بعد شوية.','Could not get an answer. Try again shortly.')}
+busy=false;render()}
+document.addEventListener('click',e=>{const b=e.target.closest('button,[data-go],[data-p]');if(!b)return;const d=b.dataset;
+if(b.id==='lang'){L=t('en','ar');save('lang',L)}else if(d.go){tab=d.go;open=null}else if(d.p)open=+d.p;else if('back'in d)open=null
+else if(d.add){const p=P[+d.add];add(t(p.ar,p.en),p.w);tab='mine'}
+else if(b.id==='new'){const n=$('#nm').value.trim();if(!n)return;add(n,Math.max(1,+$('#ev').value||3))}
+else if(d.w){mine[d.w].last=today();mine[d.w].log.unshift({d:today(),x:t('ري','Watered')});save('mine',mine)}
+else if(d.del){if(mine[d.del].sure){mine.splice(d.del,1);save('mine',mine)}else mine[d.del].sure=true}
+else if(b.id==='send')return send();else return;render()});
+document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;$('#list').innerHTML=list()}});
+document.addEventListener('keydown',e=>{const i=e.target.dataset?.note;if(i!==undefined&&e.key==='Enter'&&e.target.value.trim()){mine[i].log.unshift({d:today(),x:e.target.value.trim()});save('mine',mine);render()}});
+render();
+window.claude?.use('sample').then(s=>sample=s).catch(()=>{});
+</script>
+</body>
+</html>
