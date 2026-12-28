@@ -171,7 +171,7 @@ const NAV=[['home','home','الرئيسية','Home'],['ency','book','الموس�
 let seen='';
 function render(){document.documentElement.lang=L;document.documentElement.dir=t('rtl','ltr');$('#lang').textContent=t('English','عربي');$('#brand').innerHTML=S(IC.leaf)+t('حياة','HAYAT');
 const k=[tab,open,grp].join(),m=$('#m');m.className=k!==seen?'in':'';if(k!==seen&&typeof scrollTo==='function')scrollTo(0,0);seen=k;m.innerHTML=V[tab]();
-$('#nav').innerHTML=NAV.map(n=>`<button data-go="${n[0]}" class="${tab===n[0]||(n[0]==='more'&&(tab==='soil'||tab==='cal'))?'on':''} ${n[0]==='ai'?'mid':''}">${S(IC[n[1]])}${t(n[2],n[3])}</button>`).join('')}
+$('#nav').innerHTML=NAV.map(n=>`<button data-go="${n[0]}" class="${tab===n[0]||(n[0]==='more'&&(tab==='soil'||tab==='cal'||tab==='garden'))?'on':''} ${n[0]==='ai'?'mid':''}">${S(IC[n[1]])}${t(n[2],n[3])}</button>`).join('')}
 function goBack(){if(open!==null)open=null;else if(grp!==null)grp=null;else if(tab!=='home')tab='home';else return false;render();return true}
 function intro(){const s=$('#splash');let done=false;try{done=sessionStorage.getItem('in')}catch{}if(done){s.remove();return}
 $('#ring').innerHTML=S(IC.leaf);$('#enter').textContent=t('ادخل إلى حديقتك','Enter your garden');$('#tag').textContent=t('منصة ذكية للنباتات والزراعة والبيئة','Smart platform for plants and farming');
@@ -181,5 +181,6 @@ intro();
 render();
 window.claude?.use('sample').then(s=>sample=s).catch(()=>{});
 </script>
+<script src="garden.js"></script>
 </body>
 </html>
