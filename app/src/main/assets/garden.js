@@ -107,7 +107,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,kind=
 });
 
 const home=V.home;V.home=()=>home().replace('<div class="tiles">',`<div class="tiles"><div class="tile wide" data-go="garden" style="background:linear-gradient(120deg,#2f7d3f,#1f6b5a)">${S(IC.pot)}<b>${t('حديقة المدرّس الذكية','Smart Teacher Garden')}</b><small>${t('للمدارس: نباتات ومهام وطلاب','For schools: plants, tasks, students')}</small></div>`);
-const h2=V.home;V.home=()=>h2().replace('<div class="tiles">',`<div class="tiles"><div class="tile wide" data-go="garden" data-want="sensors" style="background:linear-gradient(120deg,#2b6d78,#1d5a3c)">${S(IC.soil)}<b>HAYAT SMART SENSORS</b><small>${t('مراقبة الحديقة بالحساسات','Monitor the garden with sensors')}</small></div>`);
+const h2=V.home;V.home=()=>h2().replace('<div class="tiles">',`<div class="tiles"><div class="tile wide" data-go="garden" data-want="sensors" style="background:linear-gradient(120deg,#2b6d78,#1d5a3c)">${S(IC.soil)}<b>HAYAT REAL SENSORS</b><small>${t('مراقبة الحديقة بالحساسات','Monitor the garden with sensors')}</small></div>`);
 const more=V.more;V.more=()=>more().replace('<div class="tiles">',`<div class="tiles">${tile('garden','pot',t('حديقة المدرّس','Teacher Garden'),t('للمدارس','For schools'),'wide')}`);
 render();
 })();
