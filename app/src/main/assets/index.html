@@ -174,7 +174,7 @@ const NAV=[['home','home','الرئيسية','Home'],['ency','book','الموس�
 let seen='';
 function render(){document.documentElement.lang=L;document.documentElement.dir=t('rtl','ltr');$('#lang').textContent=t('English','عربي');$('#brand').innerHTML=S(IC.leaf)+t('حياة','HAYAT');
 const k=[tab,open,grp].join(),m=$('#m');m.className=k!==seen?'in':'';if(k!==seen&&typeof scrollTo==='function')scrollTo(0,0);seen=k;m.innerHTML=V[tab]();
-$('#nav').innerHTML=NAV.map(n=>`<button data-go="${n[0]}" class="${tab===n[0]||(n[0]==='more'&&(tab==='soil'||tab==='cal'||tab==='garden'))?'on':''} ${n[0]==='ai'?'mid':''}">${S(IC[n[1]])}${t(n[2],n[3])}</button>`).join('')}
+$('#nav').innerHTML=NAV.map(n=>`<button data-go="${n[0]}" class="${tab===n[0]||(n[0]==='more'&&(tab==='soil'||tab==='cal'||tab==='garden'||tab==='account'))?'on':''} ${n[0]==='ai'?'mid':''}">${S(IC[n[1]])}${t(n[2],n[3])}</button>`).join('')}
 function goBack(){if(open!==null)open=null;else if(grp!==null)grp=null;else if(tab!=='home')tab='home';else return false;render();return true}
 $('#bg').innerHTML=Array.from({length:12},(_,i)=>`<i style="left:${(i*37+7)%100}%;animation-duration:${11+i%5*3}s;animation-delay:-${i*2.3}s"></i>`).join('');
 render();
@@ -182,6 +182,7 @@ window.claude?.use('sample').then(s=>sample=s).catch(()=>{});
 </script>
 <script src="garden.js"></script>
 <script src="sensors.js"></script>
+<script src="auth.js"></script>
 <script src="welcome.js"></script>
 </body>
 </html>

@@ -4,7 +4,9 @@
 const URL_='https://yehamzdvpvlucblabcgz.supabase.co', KEY='sb_publishable_zGXYakTL8Tr3Pi2lcBqaAQ_9aT6OFrq';
 let ses=load('gses',null), gardens=null, cur=null, D=null, sub='plants', msg='', wait=false, chatG=[], pics={};
 
-async function refresh(){const r=await fetch(URL_+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:ses.refresh_token})});
+let refreshing=null;
+function refresh(){return refreshing||=doRefresh().finally(()=>{refreshing=null})}
+async function doRefresh(){const r=await fetch(URL_+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:ses.refresh_token})});
   if(!r.ok){if(r.status<500){setSes(null)}throw new Error('session')}setSes(await r.json())}
 function setSes(s){ses=s&&{access_token:s.access_token,refresh_token:s.refresh_token,expires_at:s.expires_at||Math.floor(Date.now()/1000)+s.expires_in,user:{id:s.user.id,email:s.user.email}};save('gses',ses);if(!ses){gardens=cur=D=null;chatG=[];pics={}}}
 async function api(path,{method='GET',body,raw,type,prefer}={}){
@@ -12,7 +14,7 @@ async function api(path,{method='GET',body,raw,type,prefer}={}){
   const h={apikey:KEY};if(ses)h.Authorization='Bearer '+ses.access_token;
   if(body!==undefined)h['Content-Type']=type||'application/json';if(prefer)h.Prefer=prefer;
   const r=await fetch(URL_+path,{method,headers:h,body:body===undefined?undefined:type?body:JSON.stringify(body)});
-  if(!r.ok){const e=new Error((await r.json().catch(()=>({}))).msg||r.status);e.status=r.status;throw e}
+  if(!r.ok){const b=await r.json().catch(()=>({})),e=new Error(b.msg||b.message||r.status);e.status=r.status;e.code=b.error_code;throw e}
   if(raw)return r.blob();const x=await r.text();return x?JSON.parse(x):null}
 const rest=(p,o)=>api('/rest/v1/'+p,o);
 const insert=(tb,row)=>rest(tb,{method:'POST',body:row,prefer:'return=minimal'});
@@ -61,7 +63,7 @@ members(){return `<div class="g">${t('رمز انضمام الطلاب','Student
 
 V.garden=()=>{const title=sec(t('حديقة المدرّس الذكية','Smart Teacher Garden')),note=msg?`<div class="g">⚠️ ${esc(msg)}</div>`:'',busyNote=wait?`<div class="g"><small>${t('لحظة…','Loading…')}</small></div>`:'';
  if(window.claude)return title+`<div class="g">${t('هذه الميزة تشتغل داخل تطبيق الأندرويد، لأن صفحة المعاينة هنا ما تسمح بالاتصال بالسيرفر.','This feature works in the Android app. This preview page cannot reach the server.')}</div>`;
- if(!ses)return title+note+`<form class="g" data-f="auth">${inp('email',t('البريد الإلكتروني','Email'),'type="email" required dir="ltr"')}${inp('pass',t('كلمة السر (8 أحرف على الأقل)','Password (8+ characters)'),'type="password" minlength="8" required dir="ltr"')}<div class="row"><button name="m" value="in">${t('دخول','Sign in')}</button><button name="m" value="up">${t('حساب جديد','Create account')}</button></div></form>`;
+ if(!ses)return title+note+(window.HG.signIn?.()||'');
  if(!gardens){if(!wait&&!msg)setTimeout(()=>run(loadGardens));return title+note+busyNote+`<button data-a="reload">${t('تحديث','Refresh')}</button> <button data-a="out">${t('خروج','Sign out')}</button>`}
  if(!cur)return title+note+gardens.map(g=>`<div class="g" data-a="open" data-id="${g.id}" role="button"><b>🏫 ${esc(g.name)}</b><br><small>${esc(g.school)} · ${g.role==='teacher'?t('مدرّس','Teacher'):t('طالب','Student')}</small></div>`).join('')+
   `<form class="g" data-f="join"><b>${t('انضم كطالب','Join as a student')}</b>${inp('code',t('رمز الانضمام','Join code'),'required dir="ltr"')}${inp('me',t('اسمك الأول','Your first name'),'required maxlength="60"')}<button>${t('انضمام','Join')}</button></form><form class="g" data-f="new"><b>${t('مدرّس؟ أنشئ حديقة','Teacher? Create a garden')}</b>${inp('name',t('اسم الحديقة','Garden name'),'required maxlength="80"')}${inp('school',t('اسم المدرسة','School'),'maxlength="120"')}${inp('me',t('اسمك','Your name'),'required maxlength="60"')}<button>${t('إنشاء','Create')}</button></form><small>${esc(ses.user.email)}</small> <button data-a="out">${t('خروج','Sign out')}</button>`;
@@ -69,14 +71,14 @@ V.garden=()=>{const title=sec(t('حديقة المدرّس الذكية','Smart 
  const tabs=[['plants','النباتات','Plants'],['sensors','الحساسات','Sensors'],['tasks','المهام','Tasks'],['growth','النمو والصور','Growth'],['stats','الإحصائيات','Stats'],['learn','التعلم','Learn'],...(T?[['ai','المساعد','Assistant'],['members','الأعضاء','Members']]:[])];
  return `<div class="row"><button data-a="back">${t('حدائقي','My gardens')}</button><button data-a="reload">${t('تحديث','Refresh')}</button></div><h2>🏫 ${esc(cur.name)}</h2><div class="chips">${tabs.map(x=>`<button data-a="sub" data-id="${x[0]}" class="${sub===x[0]?'on':''}">${t(x[1],x[2])}</button>`).join('')}</div>${note}${busyNote}${D?views[sub](T):''}`};
 
-window.HG={views,rest,run,onLoad:[],cur:()=>cur,data:()=>D,sub:()=>sub,want:s=>{sub=s},reload:loadGarden};
+window.HG={auth:{api,setSes,session:()=>ses,url:URL_,key:KEY},views,rest,run,onLoad:[],cur:()=>cur,data:()=>D,sub:()=>sub,want:s=>{sub=s},reload:loadGarden};
 let wanted=null;document.addEventListener('click',e=>{const x=e.target.closest('[data-want]');if(x){wanted=x.dataset.want;if(cur)sub=wanted}else if(e.target.closest('[data-go=garden]'))wanted=null},true);
 const after=async fn=>{await fn;await loadGarden()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||tab!=='garden')return;const {a,id,q}=b.dataset;
  if(a==='sub'){sub=id;msg='';return render()}
  if(a==='back'){cur=D=null;msg='';chatG=[];return render()}
  if(a==='preset'){const f=document.querySelector('[data-f=ai] textarea');if(f)f.value=q;return}
- if(a==='out')return run(async()=>{try{await api('/auth/v1/logout',{method:'POST'})}catch{}setSes(null)});
+ if(a==='out'){tab='account';return render()}
  if(a==='reload')return run(async()=>{await loadGardens();if(cur)await loadGarden()});
  if(a==='open')return run(async()=>{cur=gardens.find(g=>g.id===id);D=null;sub=wanted||'plants';await loadGarden()});
  if(/^(del|kick)/.test(a)&&!b.dataset.sure){b.dataset.sure=1;b.textContent=t('اضغط للتأكيد','Tap to confirm');return}
@@ -91,9 +93,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
 document.addEventListener('change',e=>{const id=e.target.dataset?.status;if(id)run(()=>after(rest('garden_plants?id=eq.'+id,{method:'PATCH',body:{status:e.target.value}})))});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,kind=f.dataset.f;if(!kind||wait)return;
  const v=Object.fromEntries(new FormData(f)),file=f.querySelector('input[type=file]')?.files[0],g=cur?.id;
- if(kind==='auth'){const up=e.submitter?.value==='up';return run(async()=>{const body={email:v.email.trim(),password:v.pass};
-   try{const r=await api(up?'/auth/v1/signup':'/auth/v1/token?grant_type=password',{method:'POST',body});if(r.access_token)setSes(r);else msg=t('افتح رسالة التأكيد ببريدك ثم سجل دخول.','Confirm your email, then sign in.')}
-   catch(x){msg=up?t('تعذر إنشاء الحساب: ','Could not sign up: ')+x.message:t('البريد أو كلمة السر غير صحيحة، أو الحساب غير مؤكد.','Wrong email or password, or unconfirmed account.')}})}
  if(kind==='new'||kind==='join')return run(async()=>{const id=await rest('rpc/'+(kind==='new'?'create_garden':'join_garden'),{method:'POST',body:kind==='new'?{p_name:v.name,p_school:v.school,p_display:v.me}:{p_code:v.code,p_display:v.me}});await loadGardens();cur=gardens.find(x=>x.id===id);sub='plants';await loadGarden()});
  if(kind==='plant')return run(()=>after(insert('garden_plants',{garden_id:g,name:v.name,species:v.species,planted_on:v.planted,water_every:+v.every})));
  if(kind==='task')return run(()=>after(insert('garden_tasks',{garden_id:g,title:v.title,details:v.details,plant_id:v.plant||null,due:v.due||null})));

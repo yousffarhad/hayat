@@ -7,10 +7,34 @@ import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.os.Bundle;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> picker;
+    private String resetLink;
+    private boolean ready;
+
+    // password reset links (hayat://reset#...) are handed to the page
+    private void takeLink(Intent intent) {
+        Uri u = intent == null ? null : intent.getData();
+        if (u != null && "hayat".equals(u.getScheme())) resetLink = u.toString();
+        deliver();
+    }
+
+    private void deliver() {
+        if (ready && resetLink != null) {
+            web.evaluateJavascript("window.hayatRecovery&&hayatRecovery(" + JSONObject.quote(resetLink) + ")", null);
+            resetLink = null;
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        takeLink(intent);
+    }
 
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
@@ -51,7 +75,15 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                ready = true;
+                deliver();
+            }
+        });
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
+        if (state == null) takeLink(getIntent());
     }
 }
