@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
 import android.os.Bundle;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -80,6 +81,18 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 ready = true;
                 deliver();
+            }
+
+            // web links (picture sources and so on) open in the browser, not inside the app
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                Uri u = request.getUrl();
+                if (!"https".equals(u.getScheme()) && !"http".equals(u.getScheme())) return false;
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, u));
+                } catch (android.content.ActivityNotFoundException ignored) {
+                }
+                return true;
             }
         });
         setContentView(web);

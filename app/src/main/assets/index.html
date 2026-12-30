@@ -64,6 +64,9 @@ nav button.mid svg{width:52px;height:52px;padding:12px;margin-top:-30px;border-r
 .wfoot{position:sticky;bottom:0;padding:14px 18px 22px;background:linear-gradient(transparent,#06170f 45%)}
 #enter{padding:13px 38px;border:0;border-radius:40px;font-weight:700;color:#06170f;background:linear-gradient(120deg,#8fe0a0,#e7c873);box-shadow:0 12px 30px rgba(143,224,160,.35)}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+.agrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}.acard{margin:0;padding:8px;cursor:pointer}.acard b,.acard small{display:block}.acard small{font-size:.7rem}
+.apic{position:relative;height:104px;border-radius:14px;overflow:hidden;margin-bottom:6px;display:grid;place-items:center;font-size:2.8rem;background:linear-gradient(135deg,rgba(143,224,160,.25),rgba(231,200,115,.18))}.apic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.apic.big{height:210px;font-size:5rem}a{color:var(--gold)}.arow{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.1)}
 </style>
 </head>
 <body>
@@ -143,7 +146,8 @@ const content=text||t('حلل هذه الصورة','Analyse this photo');chat.pu
 if(!sample&&(window.claude||!key)){chat.push({role:'assistant',content:window.claude?t('المساعد غير متاح هسه.','The assistant is unavailable right now.'):t('أضف مفتاح API بالأعلى حتى يشتغل المساعد.','Add an API key above to use the assistant.')});return render()}
 busy=true;const hist=chat.slice(-9);while(hist[0].role!=='user')hist.shift();
 const msgs=hist.map(c=>({role:c.role,content:c.content}));
-msgs[0].content=`You are HAYAT, a plant and agriculture assistant for users in Iraq. Reply in the user's language, plain text, concise. Never state a diagnosis as certain: list likely causes with confidence (high/medium/low), ask questions that would narrow it down, and give safe care steps. For pesticides say to follow the label and ask a local agronomist. HAYAT database:\n${P.filter((p,i)=>i<24||(text&&text.toLowerCase().includes(p.sci.toLowerCase()))).map(p=>`${p.en}: water ~${p.w}d, ${p.light}, ${p.temp}C, ${p.ne}`).join('\n')}\n\nUser: ${msgs[0].content}`;
+msgs[0].content=`You are HAYAT, a plant and agriculture assistant for users in Iraq. Reply in the user's language, plain text, concise. Never state a diagnosis as certain: list likely causes with confidence (high/medium/low), ask questions that would narrow it down, and give safe care steps. For pesticides say to follow the label and ask a local agronomist.${window.HA?.context(hist.filter(c=>c.role==='user').slice(-3).map(c=>c.content).join(' '))||''}
+HAYAT database:\n${P.filter((p,i)=>i<24||(text&&text.toLowerCase().includes(p.sci.toLowerCase()))).map(p=>`${p.en}: water ~${p.w}d, ${p.light}, ${p.temp}C, ${p.ne}`).join('\n')}\n\nUser: ${msgs[0].content}`;
 const a={role:'assistant',content:'…'};chat.push(a);render();
 try{if(!sample){a.content=(await gemini(msgs,file)).text}else{const o={cache:false};if(file){const lim=await sample.limits();if(!lim.images)throw{code:'no_images'};o.images=[file]}
 const r=await sample(msgs,o);a.content=r.text}}catch(e){a.content=[400,401,403].includes(e?.status)?t('المفتاح غير صحيح أو الخدمة غير متاحة لحسابك.','The key is wrong or the service is not available to your account.'):e?.status===429?t('وصلت الحد المجاني، حاول لاحقاً.','Free limit reached, try later.'):e?.code==='no_images'?t('تحليل الصور غير متاح هنا.','Photo analysis is not available here.'):t('تعذر الحصول على جواب. حاول بعد شوية.','Could not get an answer. Try again shortly.')}
@@ -174,7 +178,7 @@ const NAV=[['home','home','الرئيسية','Home'],['ency','book','الموس�
 let seen='';
 function render(){document.documentElement.lang=L;document.documentElement.dir=t('rtl','ltr');$('#lang').textContent=t('English','عربي');$('#brand').innerHTML=S(IC.leaf)+t('حياة','HAYAT');
 const k=[tab,open,grp].join(),m=$('#m');m.className=k!==seen?'in':'';if(k!==seen&&typeof scrollTo==='function')scrollTo(0,0);seen=k;m.innerHTML=V[tab]();
-$('#nav').innerHTML=NAV.map(n=>`<button data-go="${n[0]}" class="${tab===n[0]||(n[0]==='more'&&(tab==='soil'||tab==='cal'||tab==='garden'||tab==='account'))?'on':''} ${n[0]==='ai'?'mid':''}">${S(IC[n[1]])}${t(n[2],n[3])}</button>`).join('')}
+$('#nav').innerHTML=NAV.map(n=>`<button data-go="${n[0]}" class="${tab===n[0]||(n[0]==='more'&&(tab==='soil'||tab==='cal'||tab==='garden'||tab==='account'||tab==='animals'))?'on':''} ${n[0]==='ai'?'mid':''}">${S(IC[n[1]])}${t(n[2],n[3])}</button>`).join('')}
 function goBack(){if(open!==null)open=null;else if(grp!==null)grp=null;else if(tab!=='home')tab='home';else return false;render();return true}
 $('#bg').innerHTML=Array.from({length:12},(_,i)=>`<i style="left:${(i*37+7)%100}%;animation-duration:${11+i%5*3}s;animation-delay:-${i*2.3}s"></i>`).join('');
 render();
@@ -183,6 +187,8 @@ window.claude?.use('sample').then(s=>sample=s).catch(()=>{});
 <script src="garden.js"></script>
 <script src="sensors.js"></script>
 <script src="auth.js"></script>
+<script src="animals-data.js"></script>
+<script src="animals.js"></script>
 <script src="welcome.js"></script>
 </body>
 </html>
