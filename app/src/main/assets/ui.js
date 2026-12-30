@@ -55,5 +55,10 @@ V.ency=()=>{
  return `${sec(t('موسوعة النباتات','Plant encyclopedia'))}<input id="pq" type="search" value="${esc(pq)}" placeholder="${t('اسم النبتة أو مكان المنشأ…','Plant name or origin…')}">${chips()}<div id="plist">${plist()}</div>`};
 document.addEventListener('input',e=>{if(e.target.id==='pq'){pq=e.target.value;lim=60;$('#plist').innerHTML=plist()}});
 document.addEventListener('click',e=>{const x=e.target.closest('[data-xcat]');if(!x)return;cat=x.dataset.xcat;pq='';lim=60;grp=open=null;tab='ency';render()});
+// website extras: offline support and how to install on iPhone
+if(location.protocol==='https:'&&!window.claude){
+ navigator.serviceWorker?.register('sw.js').catch(()=>{});
+ const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+ if(ios&&!navigator.standalone){const home2=V.home;V.home=()=>`<div class="g alert">📲 ${t('حتى تثبّت حياة على الآيفون: من Safari اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».','To install: in Safari tap Share, then “Add to Home Screen”.')}</div>`+home2()}}
 render();
 })();

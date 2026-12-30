@@ -1,7 +1,7 @@
 // Accounts (Supabase Auth only) and per-account sync of personal data. Passwords are never stored on the phone.
 (()=>{
 const H=window.HG; if(!H||!H.auth)return;
-const A=H.auth, REDIRECT='hayat://reset';
+const A=H.auth, WEB=location.protocol==='https:', REDIRECT=WEB?location.origin+location.pathname:'hayat://reset';
 let mode='in', note='', busy=false, recovery=null, syncing=null, lastPush='', typed='';
 const text=e=>{const c=e.code||'',m=String(e.message);
  if(m==='session')return t('انتهت صلاحية الجلسة، سجّل دخول من جديد.','Your session expired. Sign in again.');
@@ -92,5 +92,7 @@ window.hayatRecovery=async url=>{const p=new URLSearchParams(String(url).split('
 
 // check the saved session with the server when the app opens, then restore the account data
 if(A.session())(async()=>{try{await A.api('/auth/v1/user');await sync(true)}catch(e){if(e.status===401||e.status===403||e.message==='session'){A.setSes(null);note=text(new Error('session'))}}render()})();
+// website: the reset link comes back to this page
+if(WEB&&/type=recovery|error_code=/.test(location.hash)){const u=location.href;history.replaceState(null,'',location.pathname);window.hayatRecovery(u)}
 render();
 })();

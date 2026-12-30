@@ -54,3 +54,10 @@ nav button.mid{background:none!important;color:var(--deep)}nav button.mid svg{ba
 @keyframes pulse{50%{box-shadow:0 8px 34px #e8643caa}}@keyframes spin{to{transform:rotate(360deg)}}
 @keyframes ping{from{transform:scale(.6);opacity:.9}to{transform:scale(2.1);opacity:0}}
 @media (prefers-reduced-motion:reduce){.slide:first-child{opacity:1}}
+
+/* welcome screen stays dark: keep its cards dark so the names are readable */
+#welcome .g{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);box-shadow:none;color:#eef8f0}
+#welcome .g.dev{border-color:#e7c873;box-shadow:0 0 28px #e7c87340}#welcome small{opacity:1}
+/* phones with a notch, and wide screens (Windows, iPad) */
+body{padding-top:calc(14px + env(safe-area-inset-top))}nav{bottom:calc(12px + env(safe-area-inset-bottom))}
+@media (min-width:760px){body{max-width:920px;margin:auto}.pgrid,.agrid{grid-template-columns:repeat(4,1fr)}.feats{grid-template-columns:repeat(4,1fr)}.feat.big{grid-column:span 2}.facts{grid-template-columns:repeat(3,1fr)}.hero2{height:380px}.cover{height:400px}}
