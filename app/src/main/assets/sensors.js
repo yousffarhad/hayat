@@ -34,19 +34,19 @@ function state(d,k){const list=S.rows[d.id]||[],col=TY[k][5],r=list.find(x=>x[co
 function chart(k){const col=TY[k][5],pts=series.filter(x=>x[col]!=null).map(x=>[new Date(x.bucket).getTime(),x[col]]);
  if(!pts.length)return `<small>${t('ماكو قراءات حقيقية بهذي الفترة.','No real readings in this period.')}</small>`;
  const ys=pts.map(p=>p[1]),lo=Math.min(...ys),hi=Math.max(...ys),start=Date.now()-hours*36e5,x=v=>8+Math.max(0,v-start)/(hours*36e5)*304,y=v=>110-(hi===lo?50:(v-lo)/(hi-lo)*95);
- return `<svg viewBox="0 0 320 120" style="width:100%;direction:ltr"><polyline fill="none" stroke="#e7c873" stroke-width="2.5" points="${pts.map(p=>x(p[0])+','+y(p[1])).join(' ')}"/>${pts.map(p=>`<circle cx="${x(p[0])}" cy="${y(p[1])}" r="2.5" fill="#8fe0a0"/>`).join('')}</svg><small>${t('الأدنى','Min')} ${num(lo)} · ${t('الأعلى','Max')} ${num(hi)} ${TY[k][3]}</small>`}
+ return `<svg viewBox="0 0 320 120" style="width:100%;direction:ltr"><polyline fill="none" stroke="var(--accent)" stroke-width="2.5" points="${pts.map(p=>x(p[0])+','+y(p[1])).join(' ')}"/>${pts.map(p=>`<circle cx="${x(p[0])}" cy="${y(p[1])}" r="2.5" fill="var(--leaf)"/>`).join('')}</svg><small>${t('الأدنى','Min')} ${num(lo)} · ${t('الأعلى','Max')} ${num(hi)} ${TY[k][3]}</small>`}
 
 function card(d,k,T){const m=TY[k],v=state(d,k),D=H.data(),link=S.links.find(l=>l.device_id===d.id&&l.sensor===k),plant=D.plants.find(p=>p.id===link?.plant_id),on=open&&open.d===d.id&&open.k===k;
  const hist=(S.rows[d.id]||[]).filter(x=>x[m[5]]!=null).slice(0,10);
  return `<div class="g"><div style="display:flex;justify-content:space-between;gap:8px"><b>${m[6]} ${t(m[0],m[1])}</b>${tag(v.s,v.c)}</div><small>${m[2]} · ${esc(d.name)} · ${plant?esc(plant.name):esc(H.cur().name)}</small>
- <div style="font-size:1.6rem;color:#e7c873;margin:6px 0">${v.r?`<span>${show(k,v.r[m[5]])}</span>${k==='air'&&v.r.air_humidity!=null?` · ${num(v.r.air_humidity)}% ${t('رطوبة','RH')}`:''}`:`<span style="font-size:1rem">${v.c==='#e7a04b'?t('وصلت إشارة حقيقية، عاير الحساس حتى تظهر القيمة','Signal received. Calibrate to see the value'):'⏳ '+t('بانتظار توصيل الحساس','Waiting for the sensor to be connected')}</span>`}</div>
+ <div style="font-size:1.6rem;color:var(--gold);margin:6px 0">${v.r?`<span>${show(k,v.r[m[5]])}</span>${k==='air'&&v.r.air_humidity!=null?` · ${num(v.r.air_humidity)}% ${t('رطوبة','RH')}`:''}`:`<span style="font-size:1rem">${v.c==='#e7a04b'?t('وصلت إشارة حقيقية، عاير الحساس حتى تظهر القيمة','Signal received. Calibrate to see the value'):'⏳ '+t('بانتظار توصيل الحساس','Waiting for the sensor to be connected')}</span>`}</div>
  <small>${t('آخر تحديث','Updated')}: ${when(v.r?.taken_at)}</small>
- ${T?`<select data-rlink="${d.id}" data-k="${k}"><option value="">${t('مربوط بالحديقة (اختر نبتة)','Linked to garden (pick a plant)')}</option>${D.plants.map(p=>`<option value="${p.id}" ${p.id===link?.plant_id?'selected':''}>${esc(p.name)}</option>`).join('')}</select>`:''}
+ ${T?`<select data-rlink="${d.id}" data-k="${k}"><option value="">${t('اختر النبتة المربوطة','Pick the linked plant')}</option>${D.plants.map(p=>`<option value="${p.id}" ${p.id===link?.plant_id?'selected':''}>${esc(p.name)}</option>`).join('')}</select>`:''}
  <button data-r="hist" data-id="${d.id}" data-k="${k}">📈 ${t('السجل والرسم','History')}</button>
  ${on?`<div class="row"><button data-r="day">${hours===24?'● ':''}${t('يوم','Day')}</button><button data-r="week">${hours===168?'● ':''}${t('أسبوع','Week')}</button></div>${chart(k)}<br>${hist.map(x=>`<small>${when(x.taken_at)} · ${show(k,x[m[5]])}</small>`).join('<br>')}`:''}</div>`}
 
 H.views.sensors=T=>{const D=H.data(),name=id=>esc(S.dev.find(d=>d.id===id)?.name||'');
- const title=sec('HAYAT REAL SENSORS'),chips=Object.values(TY).map(m=>`<span style="display:inline-block;margin:3px">${m[6]} ${m[2]}</span>`).join('');
+ const title='',chips=Object.values(TY).map(m=>`<span style="display:inline-block;margin:3px">${m[6]} ${m[2]}</span>`).join('');
  const key=newKey?`<div class="g"><b>${t('انسخهم هسه، المفتاح ما يظهر مرة ثانية','Copy now, the key is shown only once')}</b><br><small>Device ID</small><div dir="ltr" style="user-select:all;word-break:break-all">${newKey.id}</div><small>Device key</small><div dir="ltr" style="user-select:all;word-break:break-all">${newKey.key}</div><button data-r="hidekey">${t('تم النسخ','Copied')}</button></div>`:'';
  const online=S.dev.filter(d=>!stale(d)).length;
  const head=`<div class="stats"><div class="g"><b>${S.dev.length}</b><small>${t('أجهزة','Devices')}</small></div><div class="g"><b>${online}</b><small>${t('متصلة','Online')}</small></div><div class="g"><b>${S.alerts.length+S.dev.filter(d=>d.last_seen&&stale(d)).length}</b><small>${t('تنبيهات','Alerts')}</small></div></div>`;
@@ -83,6 +83,6 @@ document.addEventListener('submit',e=>{const f=e.target,kind=f.dataset.rf;if(!ki
   const c={device_id:id,garden_id:g};for(const n of ['soil_dry','soil_wet','water_empty','water_full','rain_threshold'])c[n]=v[n]===''?null:+v[n];
   await H.rest('sensor_calibrations?on_conflict=device_id',{method:'POST',body:c,prefer:'resolution=merge-duplicates'})})});
 // automatic update while the page is open and nobody is typing
-setInterval(()=>{if(tab==='garden'&&H.cur()&&H.sub()==='sensors'&&!document.hidden&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName)&&!document.querySelector('#m details[open]'))redo()},30000);
+setInterval(()=>{if(tab==='sensors'&&H.cur()&&!document.hidden&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName)&&!document.querySelector('#m details[open]'))redo()},30000);
 render();
 })();

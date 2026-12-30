@@ -4,7 +4,7 @@ const A=window.HG?.auth; let D=window.ANIMALS; if(!D)return;
 const uid=()=>A?.session()?.user.id;
 const tx=(ar,en)=>esc(t(ar,en)||''), both=v=>tx(v?.[0],v?.[1]);
 let view='list', cur=null, from='list', q='', cf='', ef='', draft=null, note='', busy=false, rows=null, rowsUid=null, rowsErr='', showArch=false, sure=null, lim=40;
-const imgs=load('aimg',{}), pics={};
+const pics={};
 const by=id=>D.sp.find(s=>s.id===id);
 const nm=s=>s?t(s.ar,s.en):t('نوع غير معروف','Unknown');
 const sorted=a=>[...a].sort((x,y)=>nm(x).localeCompare(nm(y),L));
@@ -22,21 +22,8 @@ async function remote(){if(fetched||window.claude||!A)return;fetched=true;
  try{const [sp,br,g,img]=await Promise.all(['animal_species','animal_breeds','animal_care_guides','animal_images'].map(x=>A.api('/rest/v1/'+x+'?select=*')));const db={sp,br,g,img};save('adb',db);merge(db);if(tab==='animals'&&view==='list')list$()}catch{fetched=false}}
 merge(load('adb',null));
 
-// ---- pictures: the article image on Wikipedia, loaded when shown and credited ----
-const pic=s=>s.img||imgs[s.sci];
-let asking=false;
-async function pictures(){if(asking||window.claude)return;
- const need=[...new Set([...document.querySelectorAll('[data-pic]')].map(e=>by(e.dataset.pic)?.sci).filter(x=>x&&!(x in imgs)))].slice(0,40);if(!need.length)return;
- asking=true;let ok=false;
- try{const r=await (await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages|info&inprop=url&piprop=thumbnail|name&pithumbsize=500&pilimit=50&titles='+encodeURIComponent(need.join('|')))).json();
-  const Q=r.query,step=(list,x)=>list?.find(m=>m.from===x)?.to||x,pages=Object.values(Q.pages);
-  for(const sci of need){const title=step(Q.redirects,step(Q.normalized,sci)),p=pages.find(p=>p.title===title);
-   imgs[sci]=p?.thumbnail?{u:p.thumbnail.source,p:p.pageimage?'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(p.pageimage):p.fullurl,s:'Wikimedia'}:null}
-  save('aimg',imgs);ok=true}catch{}
- asking=false;
- if(ok){document.querySelectorAll('[data-pic]').forEach(e=>{const s=by(e.dataset.pic),i=s&&pic(s);if(i&&!e.querySelector('img'))e.insertAdjacentHTML('beforeend',`<img src="${esc(i.u)}" alt="" loading="lazy">`)});pictures()}}
-document.addEventListener('error',e=>{if(e.target.tagName==='IMG'&&e.target.closest('.apic'))e.target.remove()},true);
-const art=(s,cls='')=>{const i=s&&pic(s);return `<div class="apic ${cls}" data-pic="${s?.id||''}"><span>${s?.i||'🐾'}</span>${i?`<img src="${esc(i.u)}" alt="${esc(nm(s))}" loading="lazy">`:''}</div>`};
+// ---- pictures (loaded by ui.js) ----
+const art=(s,cls='')=>`<div class="apic ${cls}" ${s&&!s.img?`data-wiki="${esc(s.sci)}"`:''}><span>${s?.i||'🐾'}</span>${s?.img?`<img src="${esc(s.img.u)}" alt="" loading="lazy">`:''}</div>`;
 
 // ---- search and filters ----
 const hay=s=>norm([s.ar,s.en,s.sci,...s.breeds.flat()].join(' '));
@@ -45,7 +32,7 @@ const cardA=s=>`<div class="g acard" role="button" data-an="show" data-id="${esc
 const results=()=>{const r=found();return `<small>${r.length} ${t('نوع','species')}</small>`+(r.length?`<div class="agrid">${r.slice(0,lim).map(cardA).join('')}</div>${r.length>lim?`<button data-an="more">${t('عرض المزيد','Show more')}</button>`:''}`:`<div class="g">${t('ماكو نتيجة.','No results.')}</div>`)};
 const suggest=()=>{const k=norm(q.trim());if(k.length<2)return'';const h=sorted(D.sp.filter(s=>norm(s.ar).replace(/^ال/,'').startsWith(k.replace(/^ال/,''))||norm(s.en).startsWith(k)||norm(s.sci).startsWith(k))).slice(0,5);
  return h.map(s=>`<button type="button" data-an="show" data-id="${esc(s.id)}">${s.i} ${esc(nm(s))}</button>`).join('')};
-function list$(){const l=$('#alist');if(!l)return;l.innerHTML=results();$('#asug').innerHTML=suggest();pictures()}
+function list$(){const l=$('#alist');if(!l)return;l.innerHTML=results();$('#asug').innerHTML=suggest()}
 
 const tabs=()=>`<div class="chips"><button data-an="tab" data-v="list" class="${view==='list'?'on':''}">📖 ${t('الموسوعة','Encyclopedia')}</button><button data-an="tab" data-v="mine" class="${view==='mine'?'on':''}">🐾 ${t('حيواناتي','My animals')}</button></div>`;
 const chip=(k,v)=>`<button data-an="cf" data-v="${k}" class="${cf===k?'on':''}">${v[2]} ${t(v[0],v[1])}</button>`;
@@ -54,9 +41,9 @@ const listView=()=>sec(t('موسوعة الحيوانات','Animal encyclopedia'
  `<div class="chips">${chip('',['الكل','All','🐾'])}${Object.entries(D.cats).map(e=>chip(...e)).join('')}</div><div class="chips">${Object.entries(D.tags).map(e=>chip(...e)).join('')}</div>`+
  `<select id="aenv"><option value="">${t('كل البيئات','All environments')}</option>${Object.entries(D.envs).map(([k,v])=>`<option value="${k}" ${ef===k?'selected':''}>${t(v[0],v[1])}</option>`).join('')}</select><div id="alist">${results()}</div>`;
 
-function detail(){const s=by(cur);if(!s){view='list';return listView()}const g=D.guides[s.g]||{},i=pic(s);
+function detail(){const s=by(cur);if(!s){view='list';return listView()}const g=D.guides[s.g]||{},i=s.img;
  const row=(h,v)=>`<div class="g"><b>${h}</b><br>${v||`<small>${t('غير متوفر','Not available')}</small>`}</div>`;
- return `<button data-an="back">${t('رجوع','Back')}</button><div class="g" style="margin-top:10px;text-align:center">${art(s,'big')}${i?`<small><a href="${esc(i.p||i.u)}">${t('مصدر الصورة: ','Image source: ')}${esc(i.s)}</a></small>`:''}<h2>${esc(s.ar)} · ${esc(s.en)}</h2><i dir="ltr">${esc(s.sci)}</i><p>${tx(s.da,s.de)}</p><button data-an="add" data-id="${esc(s.id)}">➕ ${t('إضافة إلى حيواناتي','Add to my animals')}</button> <button data-an="ask" data-id="${esc(s.id)}">🤖 ${t('اسأل المساعد','Ask the assistant')}</button></div>`+
+ return `<button data-an="back">${t('رجوع','Back')}</button><div class="g" style="margin-top:10px;text-align:center">${art(s,'big')}${i?`<small><a href="${esc(i.p||i.u)}">${t('مصدر الصورة: ','Image source: ')}${esc(i.s)}</a></small>`:`<small data-credit="${esc(s.sci)}"></small>`}<h2>${esc(s.ar)} · ${esc(s.en)}</h2><i dir="ltr">${esc(s.sci)}</i><p>${tx(s.da,s.de)}</p><button data-an="add" data-id="${esc(s.id)}">➕ ${t('إضافة إلى حيواناتي','Add to my animals')}</button> <button data-an="ask" data-id="${esc(s.id)}">🤖 ${t('اسأل المساعد','Ask the assistant')}</button></div>`+
  row(t('التصنيف','Classification'),[D.cats[s.c],...s.tags.map(x=>D.tags[x])].filter(Boolean).map(v=>esc(t(v[0],v[1]))).join(' · '))+
  row(t('السلالات','Breeds'),s.breeds.map(b=>tx(b[0],b[1])).join('، '))+
  row(t('الموطن الأصلي','Native range'),tx(s.oa,s.oe))+
@@ -145,13 +132,9 @@ document.addEventListener('change',async e=>{if(e.target.name==='photo'&&e.targe
 document.addEventListener('submit',e=>{if(e.target.id!=='aform')return;e.preventDefault();saveForm()});
 
 // ---- app integration ----
-V.animals=()=>{if(view==='mine'&&!uid())rows=null;const h=view==='detail'?detail():view==='form'&&draft?formView():view==='mine'?mineView():listView();setTimeout(pictures);remote();return h};
+V.animals=()=>{if(view==='mine'&&!uid())rows=null;const h=view==='detail'?detail():view==='form'&&draft?formView():view==='mine'?mineView():listView();remote();return h};
 const back=goBack;goBack=function(){if(tab==='animals'&&(view==='detail'||view==='form')){view=view==='form'?'mine':from;note='';top();render();return true}return back()};
 IC.paw='<circle cx="6" cy="11" r="2"/><circle cx="10" cy="6" r="2"/><circle cx="15" cy="6" r="2"/><circle cx="19" cy="11" r="2"/><path d="M8 18c0-3 2-5 4.500-5s4.500 2 4.500 5-3 2-4.500 2-4.500 1-4.500-2z"/>';
-const tileA=()=>`<div class="tiles" style="margin-top:12px">${tile('animals','paw',t('موسوعة الحيوانات وحيواناتي','Animal encyclopedia & my animals'),D.sp.length+' '+t('نوع','species'),'wide')}</div>`;
-const home=V.home;V.home=()=>home().replace(sec(t('هذا الموسم','This season')),tileA()+sec(t('هذا الموسم','This season')));
-const more=V.more;V.more=()=>more()+tileA();
-
 // context for the assistant: looks up the encyclopedia before answering
 const alias={cat:'قط|بزون|هره|cat',dog:'كلب|كلاب|dog',chicken:'دجاج|ديك|فرخ|chicken|hen',cow:'بقر|عجل|cow|cattle',sheep:'غنم|خروف|نعج|sheep',goat:'ماعز|معز|صخل|عنز|goat',horse:'حصان|خيل|فرس |horse',rabbit:'ارنب|ارانب|rabbit',dromedary:'جمل|ابل|ناقه|camel',pigeon:'حمام |حمامه|طيور الحب|pigeon',duck:'بط |بطه|duck',greyparrot:'ببغاء|parrot',slider:'سلحف|turtle',goldfish:'سمك|سمچ|fish',honeybee:'نحل|bee',buffalo:'جاموس|buffalo'};
 window.HA={context(text){const x=' '+norm(text)+' ';

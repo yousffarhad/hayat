@@ -26,6 +26,7 @@ const fail=e=>{const m=String(e.message);
   return t('ما نجحت العملية: ','Failed: ')+m};
 async function run(fn){if(wait)return;wait=true;msg='';try{await fn()}catch(e){msg=fail(e)}wait=false;render()}
 
+const PERSONAL='__sensors__';
 async function loadGardens(){const [g,m]=await Promise.all([rest('school_gardens?select=*&order=created_at'),rest('garden_members?select=garden_id,role&user_id=eq.'+ses.user.id)]);
   gardens=g.map(x=>({...x,role:m.find(y=>y.garden_id===x.id)?.role||'student'}))}
 async function loadGarden(){const q=`garden_id=eq.${cur.id}`,T=cur.role==='teacher';
@@ -65,14 +66,40 @@ V.garden=()=>{const title=sec(t('حديقة المدرّس الذكية','Smart 
  if(window.claude)return title+`<div class="g">${t('هذه الميزة تشتغل داخل تطبيق الأندرويد، لأن صفحة المعاينة هنا ما تسمح بالاتصال بالسيرفر.','This feature works in the Android app. This preview page cannot reach the server.')}</div>`;
  if(!ses)return title+note+(window.HG.signIn?.()||'');
  if(!gardens){if(!wait&&!msg)setTimeout(()=>run(loadGardens));return title+note+busyNote+`<button data-a="reload">${t('تحديث','Refresh')}</button> <button data-a="out">${t('خروج','Sign out')}</button>`}
- if(!cur)return title+note+gardens.map(g=>`<div class="g" data-a="open" data-id="${g.id}" role="button"><b>🏫 ${esc(g.name)}</b><br><small>${esc(g.school)} · ${g.role==='teacher'?t('مدرّس','Teacher'):t('طالب','Student')}</small></div>`).join('')+
+ if(!cur||cur.school===PERSONAL)return title+note+gardens.filter(g=>g.school!==PERSONAL).map(g=>`<div class="g" data-a="open" data-id="${g.id}" role="button"><b>🏫 ${esc(g.name)}</b><br><small>${esc(g.school)} · ${g.role==='teacher'?t('مدرّس','Teacher'):t('طالب','Student')}</small></div>`).join('')+
   `<form class="g" data-f="join"><b>${t('انضم كطالب','Join as a student')}</b>${inp('code',t('رمز الانضمام','Join code'),'required dir="ltr"')}${inp('me',t('اسمك الأول','Your first name'),'required maxlength="60"')}<button>${t('انضمام','Join')}</button></form><form class="g" data-f="new"><b>${t('مدرّس؟ أنشئ حديقة','Teacher? Create a garden')}</b>${inp('name',t('اسم الحديقة','Garden name'),'required maxlength="80"')}${inp('school',t('اسم المدرسة','School'),'maxlength="120"')}${inp('me',t('اسمك','Your name'),'required maxlength="60"')}<button>${t('إنشاء','Create')}</button></form><small>${esc(ses.user.email)}</small> <button data-a="out">${t('خروج','Sign out')}</button>`;
  const T=cur.role==='teacher';
- const tabs=[['plants','النباتات','Plants'],['sensors','الحساسات','Sensors'],['tasks','المهام','Tasks'],['growth','النمو والصور','Growth'],['stats','الإحصائيات','Stats'],['learn','التعلم','Learn'],...(T?[['ai','المساعد','Assistant'],['members','الأعضاء','Members']]:[])];
+ const tabs=[['plants','النباتات','Plants'],['tasks','المهام','Tasks'],['growth','النمو والصور','Growth'],['stats','الإحصائيات','Stats'],['learn','التعلم','Learn'],...(T?[['ai','المساعد','Assistant'],['members','الأعضاء','Members']]:[])];
  return `<div class="row"><button data-a="back">${t('حدائقي','My gardens')}</button><button data-a="reload">${t('تحديث','Refresh')}</button></div><h2>🏫 ${esc(cur.name)}</h2><div class="chips">${tabs.map(x=>`<button data-a="sub" data-id="${x[0]}" class="${sub===x[0]?'on':''}">${t(x[1],x[2])}</button>`).join('')}</div>${note}${busyNote}${D?views[sub](T):''}`};
 
+// ---- standalone sensors section ----
+// Devices belong to a "space": a private one made for the user, or a school garden they are a member of.
+let spaceId=null;
+async function openSpace(id){cur=gardens.find(g=>g.id===id);D=null;spaceId=id;sub='plants';await loadGarden()}
+async function startSensors(){await loadGardens();let g=gardens.find(x=>x.id===spaceId);
+  if(!g){const used=(await rest('sensor_devices?select=garden_id')).map(x=>x.garden_id);g=gardens.find(x=>used.includes(x.id))||gardens.find(x=>x.school===PERSONAL)}
+  if(g)await openSpace(g.id)}
+let started=null;
+V.sensors=()=>{const hero=`<div class="shero"><i></i><i></i><i></i><span>📡</span><div><h2>HAYAT REAL SENSORS</h2><small>${t('قراءات حقيقية من أجهزة ESP32 فقط','Real readings from ESP32 devices only')}</small></div></div>`,
+  note=msg?`<div class="g">⚠️ ${esc(msg)} <button data-sx="retry">${t('إعادة','Retry')}</button></div>`:'',loadingBox=`<div class="g"><small>${t('لحظة…','Loading…')}</small></div>`;
+ if(window.claude)return hero+`<div class="g">${t('الحساسات تشتغل داخل تطبيق الأندرويد.','Sensors work in the Android app.')}</div>`;
+ if(!ses){started=null;return hero+`<div class="g">${t('سجّل دخول حتى تربط أجهزتك.','Sign in to connect your devices.')}</div>`+(window.HG.signIn?.()||'')}
+ if(started!==ses.user.id){if(!wait){started=ses.user.id;setTimeout(()=>run(startSensors))}return hero+loadingBox}
+ if(wait&&(!cur||!D))return hero+loadingBox;
+ if(!cur||!D)return hero+note+(msg?'':`<div class="g"><b>${t('ابدأ مساحة حساساتك','Start your sensor space')}</b><br><small>${t('مساحة خاصة بيك، ما تحتاج مدرسة ولا حديقة.','A private space, no school garden needed.')}</small></div><button class="wide-btn primary" data-sx="create">➕ ${t('ابدأ','Start')}</button>`);
+ spaceId=cur.id;const T=cur.role==='teacher',mineSpace=cur.school===PERSONAL,others=gardens.filter(g=>g.school!==PERSONAL),own=gardens.find(g=>g.school===PERSONAL);
+ const picker=others.length?`<div class="chips">${own?`<button data-sx="space" data-id="${own.id}" class="${mineSpace?'on':''}">🏡 ${t('حساساتي','Mine')}</button>`:`<button data-sx="create">🏡 ${t('مساحة خاصة','Private space')}</button>`}${others.map(g=>`<button data-sx="space" data-id="${g.id}" class="${cur.id===g.id?'on':''}">🏫 ${esc(g.name)}</button>`).join('')}</div>`:'';
+ const plants=mineSpace?`<details class="g"><summary>🌱 ${t('نباتاتي المربوطة بالحساسات','Plants watched by sensors')} (${D.plants.length})</summary>${D.plants.map(p=>`<div class="arow"><span>${esc(p.name)}</span><button data-sx="delplant" data-id="${p.id}">${t('حذف','Delete')}</button></div>`).join('')}<form data-f="plant">${inp('name',t('اسم النبتة','Plant name'),'required maxlength="60"')}${inp('species',t('نوعها (اختياري)','Species (optional)'),'maxlength="80"')}<input name="planted" type="date" value="${today()}" required><input name="every" type="number" min="1" max="60" value="3" required><button>${t('إضافة نبتة','Add plant')}</button></form></details>`:'';
+ return hero+note+picker+`<div data-space="${mineSpace?'own':'school'}">${views.sensors?views.sensors(T):''}${plants}</div>`};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sx]');if(!b)return;const {sx,id}=b.dataset;
+ if(sx==='retry'){started=null;msg='';return render()}
+ if(sx==='space')return run(()=>openSpace(id));
+ if(sx==='create')return run(async()=>{await loadGardens();let g=gardens.find(x=>x.school===PERSONAL);
+   if(!g){const nid=await rest('rpc/create_garden',{method:'POST',body:{p_name:t('حساساتي','My sensors'),p_school:PERSONAL,p_display:(load('uname','')||t('أنا','Me')).slice(0,60)}});await loadGardens();g=gardens.find(x=>x.id===nid)}
+   await openSpace(g.id)});
+ if(sx==='delplant'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent=t('اضغط للتأكيد','Tap to confirm');return}run(()=>after(rest('garden_plants?id=eq.'+id,{method:'DELETE'})))}});
+
 window.HG={auth:{api,setSes,session:()=>ses,url:URL_,key:KEY},views,rest,run,onLoad:[],cur:()=>cur,data:()=>D,sub:()=>sub,want:s=>{sub=s},reload:loadGarden};
-let wanted=null;document.addEventListener('click',e=>{const x=e.target.closest('[data-want]');if(x){wanted=x.dataset.want;if(cur)sub=wanted}else if(e.target.closest('[data-go=garden]'))wanted=null},true);
 const after=async fn=>{await fn;await loadGarden()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||tab!=='garden')return;const {a,id,q}=b.dataset;
  if(a==='sub'){sub=id;msg='';return render()}
@@ -80,7 +107,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  if(a==='preset'){const f=document.querySelector('[data-f=ai] textarea');if(f)f.value=q;return}
  if(a==='out'){tab='account';return render()}
  if(a==='reload')return run(async()=>{await loadGardens();if(cur)await loadGarden()});
- if(a==='open')return run(async()=>{cur=gardens.find(g=>g.id===id);D=null;sub=wanted||'plants';await loadGarden()});
+ if(a==='open')return run(async()=>{cur=gardens.find(g=>g.id===id);D=null;sub='plants';await loadGarden()});
  if(/^(del|kick)/.test(a)&&!b.dataset.sure){b.dataset.sure=1;b.textContent=t('اضغط للتأكيد','Tap to confirm');return}
  const g=cur.id,del=(tb,f)=>rest(`${tb}?${f}`,{method:'DELETE'}),patch=(tb,i,body)=>rest(`${tb}?id=eq.${i}`,{method:'PATCH',body});
  const act={water:()=>insert('garden_activities',{garden_id:g,plant_id:id,kind:'watering'}),
@@ -105,8 +132,5 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,kind=
    catch(x){chatG.push({text:x.status===503?t('المساعد بعده ما مفعّل: لازم يضاف مفتاح Gemini بإعدادات Supabase.','Not switched on yet: the Gemini key must be added in Supabase.'):x.status===429?t('وصلت حد اليوم.','Daily limit reached.'):t('تعذر الحصول على جواب.','Could not get an answer.')})}});render();return done}
 });
 
-const home=V.home;V.home=()=>home().replace('<div class="tiles">',`<div class="tiles"><div class="tile wide" data-go="garden" style="background:linear-gradient(120deg,#2f7d3f,#1f6b5a)">${S(IC.pot)}<b>${t('حديقة المدرّس الذكية','Smart Teacher Garden')}</b><small>${t('للمدارس: نباتات ومهام وطلاب','For schools: plants, tasks, students')}</small></div>`);
-const h2=V.home;V.home=()=>h2().replace('<div class="tiles">',`<div class="tiles"><div class="tile wide" data-go="garden" data-want="sensors" style="background:linear-gradient(120deg,#2b6d78,#1d5a3c)">${S(IC.soil)}<b>HAYAT REAL SENSORS</b><small>${t('مراقبة الحديقة بالحساسات','Monitor the garden with sensors')}</small></div>`);
-const more=V.more;V.more=()=>more().replace('<div class="tiles">',`<div class="tiles">${tile('garden','pot',t('حديقة المدرّس','Teacher Garden'),t('للمدارس','For schools'),'wide')}`);
 render();
 })();
