@@ -61,3 +61,10 @@ nav button.mid{background:none!important;color:var(--deep)}nav button.mid svg{ba
 /* phones with a notch, and wide screens (Windows, iPad) */
 body{padding-top:calc(14px + env(safe-area-inset-top))}nav{bottom:calc(12px + env(safe-area-inset-bottom))}
 @media (min-width:760px){body{max-width:920px;margin:auto}.pgrid,.agrid{grid-template-columns:repeat(4,1fr)}.feats{grid-template-columns:repeat(4,1fr)}.feat.big{grid-column:span 2}.facts{grid-template-columns:repeat(3,1fr)}.hero2{height:380px}.cover{height:400px}}
+
+/* daily wisdom bar */
+#wis{flex:1;min-width:0;min-height:58px;margin:0 8px;padding:4px 10px;border-radius:20px;text-align:center;font-size:13px;line-height:1.55;color:var(--ink);font-weight:400;
+ background:linear-gradient(135deg,#ffffffb3,#ffffff59);border:1px solid #fff;box-shadow:0 8px 22px #1b3a281c,inset 0 0 0 1px #17834f22;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:opacity .5s}
+#wis[hidden]{display:none}#wis.out{opacity:0}
+#wis small,#wis b,#wis em{display:block}#wis small{font-size:.72em;color:var(--leaf);opacity:1;font-weight:700}#wis b{font-weight:600}#wis em{font-style:normal;font-size:.72em;opacity:.7}
+#wis.q b,#wis.h b{font-family:Amiri,'Noto Naskh Arabic',serif;font-size:1.08em;color:var(--deep)}#wis.h small{color:var(--gold)}#wis.m{box-shadow:0 8px 22px #1b3a281c,inset 0 0 0 1px #e8643c33}#wis.m small{color:var(--accent)}
