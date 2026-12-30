@@ -68,3 +68,10 @@ body{padding-top:calc(14px + env(safe-area-inset-top))}nav{bottom:calc(12px + en
 #wis[hidden]{display:none}#wis.out{opacity:0}
 #wis small,#wis b,#wis em{display:block}#wis small{font-size:.72em;color:var(--leaf);opacity:1;font-weight:700}#wis b{font-weight:600}#wis em{font-style:normal;font-size:.72em;opacity:.7}
 #wis.q b,#wis.h b{font-family:Amiri,'Noto Naskh Arabic',serif;font-size:1.08em;color:var(--deep)}#wis.h small{color:var(--gold)}#wis.m{box-shadow:0 8px 22px #1b3a281c,inset 0 0 0 1px #e8643c33}#wis.m small{color:var(--accent)}
+
+/* weather */
+.wcard{display:flex;gap:12px;align-items:center;cursor:pointer}.wico{font-size:2.6rem}.warn{color:#b3361d;opacity:1;font-weight:700}
+.wnow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;padding:22px;border-radius:28px;color:#fff;background:linear-gradient(135deg,#1f6fb2,#17834f);margin:10px 0}.wnow b{font-size:3.4rem}.wnow small{width:100%;text-align:center}
+.wq b{font-size:1.1rem}.walert{border-inline-start:6px solid var(--accent)}.walert p{margin:6px 0}
+.wday{display:grid;grid-template-columns:1.4fr .5fr .8fr 1fr;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid #e6eadf;font-size:.9rem}
+.wtable{overflow-x:auto}.wtable table{width:100%;border-collapse:collapse;font-size:.8rem;text-align:center}.wtable th,.wtable td{padding:7px 3px;border-bottom:1px solid #e6eadf}.wtable td:first-child{text-align:start}.wtable tr.on{background:#dff1e2;font-weight:700}
