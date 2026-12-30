@@ -95,6 +95,24 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+        // only the bundled page runs here (web links open in the browser)
+        web.addJavascriptInterface(new Object() {
+            @android.webkit.JavascriptInterface
+            public void schedule(String json) {
+                Reminders.schedule(getApplicationContext(), json);
+            }
+
+            @android.webkit.JavascriptInterface
+            public boolean allowed() {
+                return getSystemService(android.app.NotificationManager.class).areNotificationsEnabled();
+            }
+
+            @android.webkit.JavascriptInterface
+            public void ask() {
+                if (android.os.Build.VERSION.SDK_INT >= 33)
+                    runOnUiThread(() -> requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 2));
+            }
+        }, "HayatNative");
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
         if (state == null) takeLink(getIntent());

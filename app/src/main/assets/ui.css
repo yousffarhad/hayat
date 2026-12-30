@@ -75,3 +75,9 @@ body{padding-top:calc(14px + env(safe-area-inset-top))}nav{bottom:calc(12px + en
 .wq b{font-size:1.1rem}.walert{border-inline-start:6px solid var(--accent)}.walert p{margin:6px 0}
 .wday{display:grid;grid-template-columns:1.4fr .5fr .8fr 1fr;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid #e6eadf;font-size:.9rem}
 .wtable{overflow-x:auto}.wtable table{width:100%;border-collapse:collapse;font-size:.8rem;text-align:center}.wtable th,.wtable td{padding:7px 3px;border-bottom:1px solid #e6eadf}.wtable td:first-child{text-align:start}.wtable tr.on{background:#dff1e2;font-weight:700}
+
+/* features */
+.hrow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:2px 0 12px}.hrow button{padding:10px 2px;border-radius:18px;background:#fff;border:1px solid #e6eadf;box-shadow:0 8px 18px #1b3a2812}.hrow span{font-size:1.5rem;display:block}.hrow small{display:block;font-size:.64rem;line-height:1.35;opacity:1}
+.cover.small{height:170px}.cover.small h2{margin:0;font-size:1.25rem}.shoot{text-align:center;border-radius:14px;cursor:pointer;background:#e2f0e3;font-weight:700}.shoot.primary{background:linear-gradient(120deg,var(--leaf),var(--deep));color:#fff}
+.badge{text-align:center;margin:0;filter:grayscale(1);opacity:.6}.badge.got{filter:none;opacity:1;box-shadow:0 0 0 2px #f2b63c,0 10px 24px #f2b63c55;animation:rise .6s both}.badge span{font-size:2.4rem;display:block}.badge progress{width:100%;accent-color:var(--leaf)}
+.tl{border-inline-start:3px solid #17834f55;padding-inline-start:10px}label.arow{align-items:center;gap:8px}label.arow input{width:22px;height:22px;flex:none}.out b{font-size:1.4rem;color:var(--leaf)}

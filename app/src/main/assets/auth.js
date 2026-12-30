@@ -25,7 +25,7 @@ function merge(server){const gone=[...new Set([...(server.gone||[]),...load('gon
 const stamp=()=>{for(const p of mine)p.id??=Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
 // plants removed on this phone since the last sync are remembered so other phones drop them too
 function track(){stamp();const ids=new Set(mine.map(p=>p.id)),gone=load('gone',[]),miss=load('synced',[]).filter(i=>!ids.has(i)&&!gone.includes(i));if(miss.length)save('gone',[...gone,...miss])}
-function forget(){mine=[];for(const k of ['mine','gone','synced','uname','avatar','owner','fresh','uacache'])try{localStorage.removeItem(k)}catch{}lastPush=''}
+function forget(){mine=[];for(const k of ['mine','gone','synced','uname','avatar','owner','fresh','uacache','rem'])try{localStorage.removeItem(k)}catch{}lastPush=''}
 async function sync(pull){if(syncing)return syncing;const s=A.session();if(!s)return;
  syncing=(async()=>{const uid=s.user.id;
   if(load('owner',null)&&load('owner',null)!==uid)forget();   // never mix two accounts

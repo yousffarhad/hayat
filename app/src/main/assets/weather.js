@@ -13,7 +13,7 @@ let tried='';
 async function refresh(force){if(window.claude||busy)return;const k=key(),p=at(),f=fc();
  if(!force&&((f&&Date.now()-f.at<36e5&&(cl()||tab!=='weather'))||tried===k+tab))return;tried=k+tab;busy=true;err='';
  const q=`latitude=${p.lat}&longitude=${p.lon}&timezone=auto`;
- try{if(force||!f||Date.now()-f.at>=36e5){const d=await get(`https://api.open-meteo.com/v1/forecast?${q}&forecast_days=7&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max`);keep('wfc',k,{at:Date.now(),c:d.current,d:d.daily})}
+ try{if(force||!f||Date.now()-f.at>=36e5){const d=await get(`https://api.open-meteo.com/v1/forecast?${q}&forecast_days=7&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,et0_fao_evapotranspiration`);keep('wfc',k,{at:Date.now(),c:d.current,d:d.daily})}
   if(tab==='weather'&&!cl()){const y=new Date().getFullYear(),d=(await get(`https://archive-api.open-meteo.com/v1/archive?${q}&start_date=${y-10}-01-01&end_date=${y-1}-12-31&daily=temperature_2m_max,temperature_2m_min,precipitation_sum`)).daily;
    const m=Array.from({length:12},()=>({hi:0,lo:0,n:0,mm:0,wet:0}));
    d.time.forEach((day,j)=>{const x=m[+day.slice(5,7)-1],hi=d.temperature_2m_max[j],lo=d.temperature_2m_min[j],r=d.precipitation_sum[j]||0;if(hi==null||lo==null)return;x.hi+=hi;x.lo+=lo;x.n++;x.mm+=r;if(r>=1)x.wet++});
@@ -22,7 +22,7 @@ async function refresh(force){if(window.claude||busy)return;const k=key(),p=at()
  busy=false;if(tab==='home'||tab==='weather')render()}
 const dayName=(s,j)=>j===0?t('اليوم','Today'):j===1?t('باجر','Tomorrow'):new Date(s+'T12:00').toLocaleDateString(L==='ar'?'ar-IQ':'en',{weekday:'long'});
 // days of the forecast, skipping any that are already past in a saved copy
-const days=f=>f.d.time.map((s,j)=>({s,code:f.d.weather_code[j],hi:f.d.temperature_2m_max[j],lo:f.d.temperature_2m_min[j],mm:f.d.precipitation_sum[j]||0,pr:f.d.precipitation_probability_max[j]??0,wind:f.d.wind_speed_10m_max[j]})).filter(x=>x.s>=today());
+const days=f=>f.d.time.map((s,j)=>({s,code:f.d.weather_code[j],hi:f.d.temperature_2m_max[j],lo:f.d.temperature_2m_min[j],mm:f.d.precipitation_sum[j]||0,pr:f.d.precipitation_probability_max[j]??0,wind:f.d.wind_speed_10m_max[j],et:f.d.et0_fao_evapotranspiration?.[j]})).filter(x=>x.s>=today());
 const rainy=x=>x.pr>=50||x.mm>=1;
 function answer(list){const i=list.findIndex(rainy);
  if(i<0)return t('ما متوقع مطر خلال الأيام الجاية ☀️','No rain expected in the coming days ☀️');
@@ -51,6 +51,7 @@ function view(){const f=fc(),c=cl(),list=f?days(f):[],web=location.protocol==='h
  <div class="g"><b>${t(m[0],m[1])}</b><br>🌱 ${t(m[2],m[3])}<br><small>${t('إرشاد عام لوسط العراق؛ يختلف حسب منطقتك. اضغط على أي شهر.','General guidance for central Iraq; varies by area. Tap any month.')}</small></div>`;
  return head+now+table+`<small>${t('بيانات الطقس: ','Weather data: ')}<a href="https://open-meteo.com/">Open-Meteo.com</a> · ${t('التوقعات ممكن تخطئ.','Forecasts can be wrong.')}</small>`}
 
+window.HW={list:()=>{const f=fc();return f?days(f):[]}};
 V.weather=()=>{setTimeout(refresh);return view()};
 const home=V.home;V.home=()=>{setTimeout(refresh);return home().replace('<button class="searchbar"',homeCard()+'<button class="searchbar"')};
 const more=V.more;V.more=()=>more()+`<div class="g" data-go="weather" role="button">🌦️ <b>${t('الطقس وجدول الأشهر','Weather and monthly table')}</b></div>`;
