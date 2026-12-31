@@ -81,3 +81,8 @@ body{padding-top:calc(14px + env(safe-area-inset-top))}nav{bottom:calc(12px + en
 .cover.small{height:170px}.cover.small h2{margin:0;font-size:1.25rem}.shoot{text-align:center;border-radius:14px;cursor:pointer;background:#e2f0e3;font-weight:700}.shoot.primary{background:linear-gradient(120deg,var(--leaf),var(--deep));color:#fff}
 .badge{text-align:center;margin:0;filter:grayscale(1);opacity:.6}.badge.got{filter:none;opacity:1;box-shadow:0 0 0 2px #f2b63c,0 10px 24px #f2b63c55;animation:rise .6s both}.badge span{font-size:2.4rem;display:block}.badge progress{width:100%;accent-color:var(--leaf)}
 .tl{border-inline-start:3px solid #17834f55;padding-inline-start:10px}label.arow{align-items:center;gap:8px}label.arow input{width:22px;height:22px;flex:none}.out b{font-size:1.4rem;color:var(--leaf)}
+
+/* admin */
+.hrow.five{grid-template-columns:repeat(5,1fr);gap:5px}.hrow button.on{background:var(--deep);color:#fff}
+.g.adm{background:linear-gradient(120deg,var(--leaf),var(--deep));color:#fff;cursor:pointer}
+.stat{text-align:center;margin:0}.stat span{font-size:1.6rem;display:block}.stat b{font-size:1.6rem;display:block;color:var(--leaf)}
