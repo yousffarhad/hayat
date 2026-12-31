@@ -2,7 +2,7 @@ name: web
 on:
   push:
     branches: [main]
-    paths: ['app/src/main/assets/**', '.github/workflows/web.yml']
+    paths: ['app/src/main/assets/**', 'tools/**', '.github/workflows/web.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,6 +19,7 @@ jobs:
       url: ${{ steps.d.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - run: python3 tools/update_manifest.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: app/src/main/assets
