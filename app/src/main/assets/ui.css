@@ -86,3 +86,8 @@ body{padding-top:calc(14px + env(safe-area-inset-top))}nav{bottom:calc(12px + en
 .hrow.five{grid-template-columns:repeat(5,1fr);gap:5px}.hrow button.on{background:var(--deep);color:#fff}
 .g.adm{background:linear-gradient(120deg,var(--leaf),var(--deep));color:#fff;cursor:pointer}
 .stat{text-align:center;margin:0}.stat span{font-size:1.6rem;display:block}.stat b{font-size:1.6rem;display:block;color:var(--leaf)}
+
+/* website: device question and app download */
+#devask{position:fixed;inset:0;z-index:1000;background:#06170fcc;display:grid;place-items:center;padding:20px}
+#devask .g{width:min(100%,360px);text-align:center;margin:0}#devask .wide-btn{margin:8px 0}
+.g.apk{text-align:center;border:2px solid var(--leaf)}.g.apk b,.g.apk small{display:block}.g.apk a.wide-btn{display:block;text-decoration:none;margin:10px 0;padding:12px;border-radius:14px;background:linear-gradient(120deg,var(--leaf),var(--deep));color:#fff;font-weight:700}
